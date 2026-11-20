@@ -1,29 +1,29 @@
 # Fdb version 4
-["bibtex main"] 1792761419.34668 "main.aux" "main.bbl" "main" 1792761420.85681 0
+["bibtex main"] 1792764533.06453 "main.aux" "main.bbl" "main" 1792764534.46436 0
   "./intro.bib" 1762129137 211 1d444920724e6774761e2bf1625650a0 ""
   "/usr/local/texlive/2026basic/texmf-dist/bibtex/bst/base/alpha.bst" 1292289607 23907 a5f93555796fb564b924339521f10a7c ""
-  "main.aux" 1792761420.60141 4493 5b7991d4500b9e73c07e88dfde74326b "pdflatex"
+  "main.aux" 1792764534.19726 5943 018addbe55f4f4af9b64f0ed5fe75221 "pdflatex"
   (generated)
   "main.bbl"
   "main.blg"
   (rewritten before read)
-["cusdep acn acr main"] 0 "main.acn" "main.acr" "main" 1792761420.85687 -1
-  "main.acn" 1792761420.62045 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+["cusdep acn acr main"] 1792761863.99834 "main.acn" "main.acr" "main" 1792764534.46443 0
+  "main.acn" 1792764534.22171 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
   (generated)
   "main.acr"
   (rewritten before read)
-["cusdep glo gls main"] 1792761417.91663 "main.glo" "main.gls" "main" 1792761420.85677 0
-  "main.glo" 1792761420.62041 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+["cusdep glo gls main"] 1792761862.18286 "main.glo" "main.gls" "main" 1792764534.46432 0
+  "main.glo" 1792764534.22166 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
   (generated)
   "main.gls"
   (rewritten before read)
-["makeindex main.idx"] 1792761417.90229 "main.idx" "main.ind" "main" 1792761420.8567 0
-  "main.idx" 1792761420.62037 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+["makeindex main.idx"] 1792761862.16745 "main.idx" "main.ind" "main" 1792764534.46426 0
+  "main.idx" 1792764534.22162 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
   (generated)
   "main.ilg"
   "main.ind"
   (rewritten before read)
-["pdflatex"] 1792761419.37821 "main.tex" "main.pdf" "main" 1792761420.85691 0
+["pdflatex"] 1792764533.08647 "main.tex" "main.pdf" "main" 1792764534.46446 0
   "/usr/local/texlive/2026basic/texmf-dist/fonts/enc/dvips/base/8r.enc" 1165713224 4850 80dc9bab7f31fb78a000ccfed0e27cab ""
   "/usr/local/texlive/2026basic/texmf-dist/fonts/enc/dvips/lm/lm-ec.enc" 1254269338 2375 baa924870cfb487815765f9094cf3728 ""
   "/usr/local/texlive/2026basic/texmf-dist/fonts/tfm/adobe/helvetic/phvb8r.tfm" 1136768653 4484 b828043cbd581d289d955903c1339981 ""
@@ -301,20 +301,26 @@
   "/usr/local/texlive/2026basic/texmf-var/fonts/map/pdftex/updmap/pdftex.map" 1792756171 414799 3a11a7f294fa299a0c9a27bb3280bbf7 ""
   "/usr/local/texlive/2026basic/texmf-var/web2c/pdftex/pdflatex.fmt" 1781029693 2966185 bd222bc2ed602a713164ce2e48cad6a5 ""
   "/usr/local/texlive/2026basic/texmf.cnf" 1772405582 628 bbc09d6d38872d53c11bb48dc9b14e88 ""
+  "chapters/danksagung.tex" 1792762227.90382 5 8b1a9953c4611296a827abf8c47804d7 ""
+  "chapters/methodology.tex" 1792763786.75258 0 d41d8cd98f00b204e9800998ecf8427e ""
+  "chapters/related_work.tex" 1792763695.31007 0 d41d8cd98f00b204e9800998ecf8427e ""
+  "chapters/results.tex" 1792764530.35282 222 5a48e678d9b0888616ce4aa1d1fe8584 ""
   "graphics/Logo-schwarz.pdf" 1762129137 87471 0d2a6a35419181545c53ab4cdafffc85 ""
-  "main.acr" 1792761417.9265 6 9f404503043ec80c08484be9f659189e "cusdep acn acr main"
-  "main.aux" 1792761420.60141 4493 5b7991d4500b9e73c07e88dfde74326b "pdflatex"
-  "main.bbl" 1792761419.3719 49 0eba253fc001332e731e8aba3f23127b "bibtex main"
-  "main.gls" 1792761417.92636 6 9f404503043ec80c08484be9f659189e "cusdep glo gls main"
-  "main.ind" 1792761417.91575 0 d41d8cd98f00b204e9800998ecf8427e "makeindex main.idx"
-  "main.loa" 1792761420.62079 100 4353d675f6b597e3aa3d5147c8369dec "pdflatex"
-  "main.lof" 1792761420.62064 603 a47ebaa1358bea9c1a83cf7390afeda0 "pdflatex"
-  "main.lot" 1792761420.62073 603 a47ebaa1358bea9c1a83cf7390afeda0 "pdflatex"
-  "main.mw" 1792761420.62004 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
-  "main.tex" 1792761318.06614 8349 efccf0f2580feeed28105d9d7cbc1511 ""
-  "main.toc" 1792761420.62056 1138 dbe3a92d9f03ff22cbf0bc595652b2b0 "pdflatex"
-  "main.xmpdata" 1792761419.61357 711 96f250d3ac288e22c3bef12b24dfdd2a "pdflatex"
-  "pdfa.xmpi" 1792761420.04598 5082 8cf635721be27c811c549e3045427c4e "pdflatex"
+  "graphics/results/graph1.pdf" 1792764396.32115 14458 86f152952d9f9cf82007d60c233c69c5 ""
+  "main.acr" 1792761864.03703 1026 0ac9660df9e17fb2b4ba9d4c3937414e "cusdep acn acr main"
+  "main.aux" 1792764534.19726 5943 018addbe55f4f4af9b64f0ed5fe75221 "pdflatex"
+  "main.bbl" 1792764533.08317 49 0eba253fc001332e731e8aba3f23127b "bibtex main"
+  "main.gls" 1792761864.02296 290 8976560f4dda44dc893f9dd26fd303b8 "cusdep glo gls main"
+  "main.glsdefs" 1792761909.19342 0 d41d8cd98f00b204e9800998ecf8427e ""
+  "main.ind" 1792761862.18219 70 4b0b2e84047b1cea345c4d785b0b4a73 "makeindex main.idx"
+  "main.loa" 1792764534.22206 180 4fcb58b8a35e71f8ad1873924b86ddc9 "pdflatex"
+  "main.lof" 1792764534.22192 777 05312dfd9d0ea02e400d0a3dffad3372 "pdflatex"
+  "main.lot" 1792764534.222 675 cd888a4e82e892fd3cdd4d9f02484b04 "pdflatex"
+  "main.mw" 1792764534.22127 0 d41d8cd98f00b204e9800998ecf8427e "pdflatex"
+  "main.tex" 1792763789.75693 8536 0f9faf03b3afed284be386ed447044a6 ""
+  "main.toc" 1792764534.22182 1584 e7e9e7061be7cd93e5f969767e381644 "pdflatex"
+  "main.xmpdata" 1792764533.29644 711 96f250d3ac288e22c3bef12b24dfdd2a "pdflatex"
+  "pdfa.xmpi" 1792764533.69905 5082 8cf635721be27c811c549e3045427c4e "pdflatex"
   "vutinfth.cls" 1792758681.96429 28984 d8446851930716ad39f249f5155e9610 ""
   (generated)
   "main.acn"
