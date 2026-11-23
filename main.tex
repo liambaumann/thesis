@@ -9,7 +9,7 @@
 
 % Define convenience functions to use the author name and the thesis title in the PDF document properties.
 \newcommand{\authorname}{Liam Baumann} % The author name without titles.
-\newcommand{\thesistitle}{Span-Based Cross-Text Highlighting for Explainable Authorship Attribution} % The title of the thesis. The English version should be used, if it exists.
+\newcommand{\thesistitle}{Explainable Stylometric Authorship Attribution} % The title of the thesis. The English version should be used, if it exists.
 
 % Create the XMP metadata file for the creation of PDF/A compatible documents.
 \begin{filecontents*}[overwrite]{\jobname.xmpdata}
@@ -141,7 +141,7 @@
 \mainmatter
 
 \chapter{Introduction}
-\todo{Enter your text here.}
+\input{chapters/introduction.tex}
 
 %\chapter{Additional Chapter}
 %\todo{Enter your text here.}
@@ -189,6 +189,6 @@
 
 % Add a bibliography.
 \bibliographystyle{alpha}
-\bibliography{intro}
+\bibliography{references}
 
 \end{document}

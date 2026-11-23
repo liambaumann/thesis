@@ -1,4 +1,42 @@
-\chapter{Results}
+\section{Pipeline Setup}
+\subsection{Model and Tokenizer}
+\subsection{Datasets}
+
+\section{Datasets}
+\subsection{Dataset 1}
+\subsection{Dataset 2}
+
+\section{Experiments}
+\subsection{Removal of Low Scoring Tokens}
+To evaluate how many tokens can be removed without significantly worsening the performance of LUAR, a series of experiments is 
+conducted. 
+
+\subsection{Keeping the Top Scoring Tokens}
+Reversing the previous experiment, these experiments try to evaluate how few tokens can be kept to still achieve reasonable 
+attribution. 
+
+\subsection{Other Scoring Methods and Signature Construction}
+Constructing a signature for an author involves focusing 
+only on k (most important) units / words.
+
+In order to attempt to explain, at least in part, an attribution decision, one can reduce the information that the attribution 
+method receives to only the most relevant for the decision.
+If a reduction to only a few words achieves good attribution results, that can be an interesting base for attempting to explain 
+the attribution result, since one has actually shown where the style precisely hides.
+However, if the resulting attribution metrics are not sufficient, such an explanation, would not explain anything, since the removed words held 
+much of the stylometric features.
+
+Constructing a signature, several score metrics were chosen:
+\begin{itemize}
+\item Cosine shift: 
+\item Effect Vector: 
+\end{itemize}
+
+
+\subsection{Matching and Attribution}
+\subsubsection{Set Transformer}
+
+
 
 \begin{figure}[ht]
   \centering
