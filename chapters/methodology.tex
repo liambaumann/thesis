@@ -1,6 +1,6 @@
 \section{Experiments}
 \subsection{Removal of Low Scoring Tokens}
-To evaluate how many tokens can be removed without significantly worsening the performance of LUAR, a series of experiments is 
+To evaluate how many tokens can be removed without significantly worsening the performance of \gls{luar}, a series of experiments is 
 conducted. 
 
 \subsection{Keeping the Top Scoring Tokens}
@@ -18,18 +18,40 @@ the attribution result, since one has actually shown where the style precisely h
 However, if the resulting attribution metrics are not sufficient, such an explanation, would not explain anything, since the removed words held 
 much of the stylometric features.
 
-Constructing a signature, several score metrics were chosen:
+Constructing a signature, several score types were chosen:
 \begin{itemize}
 \item Cosine shift
 \item Effect Vector
 \end{itemize}
 
-Effect Vector:
-Let $x$ be a text by author $A$ and $u$ a unit (e.g. subtoken, word), $x \setminus u$ is text $x$ with all its occurences of $u$ perturbed.
- That can mean $u$ is removed completely, and replaced with the \texttt{[MASK]} token~\cite{Liu2019}
-Say $\delta$ of a text $x$ and a unit $u$ equals the embedding of text minus the embedding of the text with u removed / replaced.
-$\delta_{x,u} = \text{emb}(c) - \text{emb}(x \text{ without } u)$
-$\Delta$ then becomes the sum of all these differences $\delta$
+\paragraph{Cosine Shift.} \gls{luar} measures this
+
+\paragraph{Effect Vector.}
+This score aims to measure how the presence of a specific unit moves the \gls{luar} embedding for a specific author. It is based on the effect the removal of 
+a unit $u$ has on a text $x$ calculated as the difference of embeddings $\delta(x,u) = \text{emb}(x) - \text{emb}(x \setminus u)$, 
+where $x \setminus u$ is text $x$ with all its occurrences of $u$ perturbed. That can mean $u$ is replaced with the \texttt{[MASK]} token~\cite{Liu2019}, 
+ or replaced by the mean of the word embeddings of the text's tokens (\texttt{doc\_mean}).
+
+The raw Effect Vector for an Author $A$ and unit $u$ is
+\[
+    \Delta(A,u) = \frac{1}{|\mathcal{X}_{A,u}|}
+                  \sum_{x \in \mathcal{X}_{A,u}} \delta(x,u).
+\]
+where $\mathcal{X_A}$ denote the texts of author $A$, $x \in \mathcal{X}_A$ a text and $u$ a unit (e.g. subtoken, word), and $\mathcal{X}_{A,u} = \{x \in \mathcal{X}_A : u \text{ occurs in } x\}$ be the texts of author $A$ that contain $u$.
+
+Only units occuring at least twice in the corpus of an author $\mathcal{X}_A$ are scored, to limit computation. Excluded units occur in a single text, so the damping factor $\frac{n}{n+d}$ in Eq.~\eqref{eq:ev} would scale their score by $\frac{1}{6}$ 
+%\todo{hier bin ich mir sehr unsicher, ob das so bleiben sollte in der finalen implementation}%
+
+Since some units may move the embedding of every author's texts similarly, $\Delta(A,u)$ is corrected by the mean effect of $u$ over all authors $\mathcal{A}$:
+\[
+    \bar{\Delta}(u) = \frac{1}{|\mathcal{A}|}\sum_{B \in \mathcal{A}}\Delta(B,u)
+\]
+where $\Delta(B,u) = \mathbf{0}$ for authors $B$ whose corpus included less than 2 occurences of $u$.
+
+\begin{equation}
+    \text{EV}(A,u) = \frac{|\mathcal{X}_{A,u}|}{|\mathcal{X}_{A,u}|+d}
+                     \,\big\lVert \Delta(A,u) - \bar{\Delta}(u) \big\rVert_2 \label{eq:ev}
+\end{equation}
 
 \subsection{Matching and Attribution}
 \subsubsection{Set Transformer}
