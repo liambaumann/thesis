@@ -7,4 +7,7 @@ If you forget about a watcher, this will most likely result in compilation error
 to check: `pgrep -fl latexmk`, then `kill <pid>` and rerun.
 
 Rebuilds to main.pdf, use skim for updates, e.g.
-`skim main.pdf && latexmk -pvc main.tex`
+`latexmk -pvc main.tex`
+(`skim main.pdf && latexmk -pvc main.tex`, if skim is not your default pdf viewer? maybe?).
+
+If the build is ever stuck, you can clean rerun with `latexmk -C`, followed by the usual `latexmk -pvc main.tex`.

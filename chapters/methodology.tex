@@ -1,57 +1,124 @@
-\section{Experiments}
+In order to explain an attribution decision, at least in part, one can reduce the information that the attribution method receives to only the information most relevant for the decision.
+If a reduction to only a few words achieves good attribution results, that can be an interesting base for attempting to explain the attribution result, since one has actually shown where the style precisely hides.
+
+\section{Token-Level Experiments}
+Calculations are based on the \gls{luar} model~\cite{riverasoto2021}, which learns a function $f$ mapping texts to $\mathbb{R}^{512}$. For all token-level experiments \gls{luar}'s default RoBERTa~\cite{Liu2019} tokeniser is used.
+
 \subsection{Removal of Low Scoring Tokens}
-To evaluate how many tokens can be removed without significantly worsening the performance of \gls{luar}, a series of experiments is 
-conducted. 
+To evaluate how many tokens can be removed without significantly worsening the performance of \gls{luar}, a series of experiments is conducted.
+A token is perturbed by replacing it either with the \texttt{[MASK]} token~\cite{Liu2019} or by the mean of the word embeddings of the text's tokens (\texttt{doc\_mean}).
+Each token of a text is scored by occlusion: its score is the decrease in cosine similarity between the \gls{luar} embedding of the text and the centroid of the text's author when the token is perturbed.
+
+Then the $k \in \{1, 2, 5, 10, 20, 50\}$ lowest scoring tokens, the $k$ highest scoring tokens and $k$ random tokens (mean over 10 seeds) are perturbed. The resulting decreases in similarity to the centroid are compared.
+
+Besides single tokens, windows of two and three consecutive tokens (n-grams) are scored by perturbing all their tokens at once. Selected windows do not overlap.
 
 \subsection{Keeping the Top Scoring Tokens}
-Reversing the previous experiment, these experiments try to evaluate how few tokens can be kept to still achieve reasonable 
-attribution. 
+Reversing the previous experiment, these experiments try to evaluate how few tokens can be kept to still achieve reasonable attribution. The tokens of a text are again ranked by their occlusion score, and only the $k \in \{1, 2, 5, 10, 20, 50\}$ highest scoring tokens are kept while all others are perturbed. N-grams of two and three consecutive tokens are also scored here. The selection of non-overlapping n-grams stops when $k$ tokens are kept. The last n-gram is cropped if necessary.
 
-\subsection{Other Scoring Methods and Signature Construction}
-Constructing a signature for an author involves focusing 
-only on k (most important) units / words.
+The top-1 accuracy over the test texts is compared to the accuracy for the full text.
 
-In order to attempt to explain, at least in part, an attribution decision, one can reduce the information that the attribution 
-method receives to only the most relevant for the decision.
-If a reduction to only a few words achieves good attribution results, that can be an interesting base for attempting to explain 
-the attribution result, since one has actually shown where the style precisely hides.
-However, if the resulting attribution metrics are not sufficient, such an explanation, would not explain anything, since the removed words held 
-much of the stylometric features.
+\section{Signatures from Unit Scores}
+A signature of an author is the set of the $k$ units (e.g. subtokens, words) with the highest score for that author.
 
-Constructing a signature, several score types were chosen:
-\begin{itemize}
-\item Cosine shift
-\item Effect Vector
-\end{itemize}
+Let $\mathcal{X}_A$ denote the texts of author $A$, $x \in \mathcal{X}_A$ a text and $u$ a unit, and $\mathcal{X}_{A,u} = \{x \in \mathcal{X}_A : u \text{ occurs in } x\}$ be the texts of author $A$ that contain $u$.
+Let $x \setminus u$ represent a text $x$ with all its occurrences of $u$ perturbed.
+Further, let $n = |\mathcal{X}_{A,u}|$ be the number of texts of author $A$ that contain $u$.
 
-\paragraph{Cosine Shift.} \gls{luar} measures this
+Several score types are chosen:
+\paragraph{Cosine Shift.}
+The cosine shift is based on the cosine distance of two mean embeddings, per author $A$ and unit $u$:
+
+\[\mu(A,u) = \frac{1}{|\mathcal{X}_{A,u}|} \sum_{x \in \mathcal{X}_{A,u}} f(x) \]
+\[\mu_{\setminus u}(A,u) = \frac{1}{|\mathcal{X}_{A,u}|} \sum_{x \in \mathcal{X}_{A,u}} f(x \setminus u) \]
+
+where $\mu(A,u)$ represents the mean embedding of all texts of author $A$ that contain $u$ ($\mathcal{X}_{A,u}$) and $\mu_{\setminus u}(A,u)$ represents the mean embedding of the same texts, with all occurrences of $u$ perturbed.
+
+The raw score is constructed as the cosine distance of these two mean embeddings:
+
+\[
+  s(A,u) = 1 - \cos\big(\mu(A,u), \mu_{\setminus u}(A,u)\big)
+\]
+
+Since some units move the embedding of every author's texts similarly, a background $\bar{s}(u)$ is calculated to correct the score by the mean cosine shift of $u$ over all authors $\mathcal{A}$:
+
+\[
+  \bar{s}(u) = \frac{1}{|\mathcal{A}|} \sum_{B \in \mathcal{A}} s(B,u)
+\]
+% missing zero case: s(B,u) = 0
+Note: this background is zero filled, meaning units are averaged over all authors, even if they only appear a few times
+% inaccurate, and "Note:" too informal
+
+So the final score becomes:
+\begin{equation}
+  \text{CS}(A,u) = \frac{n}{n+d} \, \big(s(A,u) - \bar{s}(u)\big) \label{eq:cs}
+\end{equation}
+where $d$ damps the score of units that occur in few texts.
+
+% \big( is closed by plain )
+% d never defined (d = 5)
+
+Only units occurring at least twice in the corpus of an author $\mathcal{X}_A$ are scored, to limit computation. Excluded units occur in a single text, so the damping factor $\frac{n}{n+d}$ in Eq.~\eqref{eq:cs} scales their score by $\frac{1}{d}$.
 
 \paragraph{Effect Vector.}
-This score aims to measure how the presence of a specific unit moves the \gls{luar} embedding for a specific author. It is based on the effect the removal of 
-a unit $u$ has on a text $x$ calculated as the difference of embeddings $\delta(x,u) = \text{emb}(x) - \text{emb}(x \setminus u)$, 
-where $x \setminus u$ is text $x$ with all its occurrences of $u$ perturbed. That can mean $u$ is replaced with the \texttt{[MASK]} token~\cite{Liu2019}, 
- or replaced by the mean of the word embeddings of the text's tokens (\texttt{doc\_mean}).
+
+% intro and delta definition moved to CS
+This score aims to measure how the presence of a specific unit moves the \gls{luar} embedding for a specific author. It is based on the effect the removal of
+a unit $u$ has on a text $x$ calculated as the difference of embeddings $\delta(x,u) = f(x) - f(x \setminus u)$,
 
 The raw Effect Vector for an Author $A$ and unit $u$ is
 \[
-    \Delta(A,u) = \frac{1}{|\mathcal{X}_{A,u}|}
-                  \sum_{x \in \mathcal{X}_{A,u}} \delta(x,u).
+  \Delta(A,u) = \frac{1}{|\mathcal{X}_{A,u}|}
+  \sum_{x \in \mathcal{X}_{A,u}} \delta(x,u).
 \]
-where $\mathcal{X_A}$ denote the texts of author $A$, $x \in \mathcal{X}_A$ a text and $u$ a unit (e.g. subtoken, word), and $\mathcal{X}_{A,u} = \{x \in \mathcal{X}_A : u \text{ occurs in } x\}$ be the texts of author $A$ that contain $u$.
 
-Only units occuring at least twice in the corpus of an author $\mathcal{X}_A$ are scored, to limit computation. Excluded units occur in a single text, so the damping factor $\frac{n}{n+d}$ in Eq.~\eqref{eq:ev} would scale their score by $\frac{1}{6}$ 
-%\todo{hier bin ich mir sehr unsicher, ob das so bleiben sollte in der finalen implementation}%
-
-Since some units may move the embedding of every author's texts similarly, $\Delta(A,u)$ is corrected by the mean effect of $u$ over all authors $\mathcal{A}$:
+As in the cosine shift, the raw effect vector is later corrected by a background $\bar{\Delta}(u)$, the mean effect of $u$ over all authors:
 \[
-    \bar{\Delta}(u) = \frac{1}{|\mathcal{A}|}\sum_{B \in \mathcal{A}}\Delta(B,u)
+  \bar{\Delta}(u) = \frac{1}{|\mathcal{A}|}\sum_{B \in \mathcal{A}}\Delta(B,u)
 \]
-where $\Delta(B,u) = \mathbf{0}$ for authors $B$ whose corpus included less than 2 occurences of $u$.
+where $\Delta(B,u) = {0}$ for authors $B$ whose corpus included fewer than 2 occurrences of $u$.
 
+The final effect vector score:
 \begin{equation}
-    \text{EV}(A,u) = \frac{|\mathcal{X}_{A,u}|}{|\mathcal{X}_{A,u}|+d}
-                     \,\big\lVert \Delta(A,u) - \bar{\Delta}(u) \big\rVert_2 \label{eq:ev}
+  \text{EV}(A,u) = \frac{n}{n+d}
+  \,\big\lVert \Delta(A,u) - \bar{\Delta}(u) \big\rVert_2 \label{eq:ev}
 \end{equation}
 
-\subsection{Matching and Attribution}
-\subsubsection{Set Transformer}
+\section{Matching and Attribution}
+\subsection{\gls{tfsvm}}\label{tf}
+\gls{tfsvm} serves as a fixed matcher for attributing text to candidate authors using signatures from the scoring methods.
+
+The \gls{svm}'s features are the union of all authors' top $k$ units, selected by the chosen scoring method.
+Its value in a text is chosen as the unit's length normalised frequency (occurrences divided by the text's number of units). Since raw unit counts grow with the text length, this normalisation is applied because the \gls{svm} is otherwise able to learn length instead of author style.
+
+The classifier is a linear \gls{svm} (scikit-learn~\cite{Pedregosa2011} \texttt{LinearSVC}, default parameters) trained one-vs-rest, with one \gls{svm} per author. Class weights are balanced, meaning they are inversely proportional to the author's number of training texts, to prevent the \gls{svm} from favouring authors with more training texts. A new \gls{svm} is trained for each scoring method and each $k$.
+It is trained on all texts of the training split and a test text is attributed to the author with the highest decision value.
+%\todo{reuters}
+
+\subsection{$\Delta$-Sum}
+For each candidate author $A$, the $\Delta$-Sum builds a profile by summing the corrected effect vectors $\Delta(A,u) - \bar{\Delta}(u)$, as used in the Effect Vector score. However, the chosen top $k$ units $u$ can be selected by any of the scoring methods.
+To attribute a test text using the $\Delta$-Sum, it is embedded as a whole. Then the mean embedding of the sampled texts in the validation split is subtracted, so that the result shows a deviation from an average, as the profile aims to as well. This embedding is then compared to each candidate author's profile using cosine similarity. The highest similarity is then attributed.
+
+\subsection{\gls{st}}
+The Set Transformer learns to map units occurring in a text to an author's \gls{luar} centroid.
+A text to be attributed is represented by the pooled signature units (over all authors' top $k$ units) it contains, each with its length-normalised frequency (in the same manner as in Section~\ref{tf}), so the input is an unordered set of varying size. The Set Transformer~\cite{Lee2019} is permutation invariant and designed for such inputs.
+
+An element is built for each unit occurring in the text. The unit's embedding, a vector of length 16, is concatenated with its length-normalised frequency. Then a learned linear layer maps the result to a vector of length 16.
+The unit embeddings are either learned during training or calculated from the unit's
+background $\bar{\Delta}(u)$, which is projected to length 16 by another learned
+linear layer. The second variant tests whether the Set Transformer
+benefits from information about the units that \gls{luar} already contains,
+instead of learning it from the training texts alone. This targets rare units, whose learned embeddings receive fewer updates during training.
+
+The elements pass through two self-attention blocks, based on the original Set Transformer architecture.
+These update each element using the other elements of the same text. Attention pooling then combines them into one vector, and a linear layer maps it to a vector of length 512, the size of \gls{luar}'s embedding space.
+
+The \gls{st} is trained to maximise the output's cosine similarity to the centroid of the text's author, relative to the centroids of the other authors. The loss function used is cross-entropy with a temperature of 0.07.
+A 10\,\% holdout of each author's training texts is used for early stopping. A test text is then attributed to the author
+with the most similar centroid.
+
+\section{Evaluation}
+TODO: top-1 accuracy; baselines: random signatures, frequency signature, classical AA methods, full LUAR;
+
+\section{Further Experiments}
+TODO: mean type (zero-filled vs available-case); mask vs doc\_mean; finetuned model;

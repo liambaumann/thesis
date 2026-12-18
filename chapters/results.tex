@@ -1,48 +1,91 @@
-\section{Pipeline Setup}
-\subsection{Model and Tokenizer}
-\subsection{Datasets}
-
 \section{Datasets}
-\subsection{Dataset 1}
-\subsection{Dataset 2}
-
-\section{Experiments}
-\subsection{Removal of Low Scoring Tokens}
-To evaluate how many tokens can be removed without significantly worsening the performance of LUAR, a series of experiments is 
-conducted. 
-
-\subsection{Keeping the Top Scoring Tokens}
-Reversing the previous experiment, these experiments try to evaluate how few tokens can be kept to still achieve reasonable 
-attribution. 
-
-\subsection{Other Scoring Methods and Signature Construction}
-Constructing a signature for an author involves focusing 
-only on k (most important) units / words.
-
-In order to attempt to explain, at least in part, an attribution decision, one can reduce the information that the attribution 
-method receives to only the most relevant for the decision.
-If a reduction to only a few words achieves good attribution results, that can be an interesting base for attempting to explain 
-the attribution result, since one has actually shown where the style precisely hides.
-However, if the resulting attribution metrics are not sufficient, such an explanation, would not explain anything, since the removed words held 
-much of the stylometric features.
-
-Constructing a signature, several score metrics were chosen:
+\subsection{DarkReddit+ Dataset}
 \begin{itemize}
-\item Cosine shift: 
-\item Effect Vector: 
+  \item DarkReddit: 10 authors, 6817 train / 2275 val / 2276 test comments
+  \item DarkReddit: median 98 tokens, 2--3\,\% longer than 512 tokens
+  \item Reuters C50: 50 authors, 2500 train / 2500 test texts (50 per author each)
+  \item Reuters: median 660 tokens, 82--83\,\% longer than 512 tokens
+  \item Signatures: 50 val comments per author % (500 in total)
+  \item Removal: 1 text per author; keep: 5 texts per author  %(50 in total)
+  \item TABLE
 \end{itemize}
-
-
-\subsection{Matching and Attribution}
-\subsubsection{Set Transformer}
-
-
-
-\begin{figure}[ht]
+\section{Experimental Results}
+\paragraph{Token Dependence}
+\begin{table}[h]
   \centering
-  \includegraphics[width=\textwidth]{graphics/results/graph1.pdf}
-  \caption{What the chart shows.}
-  \label{fig:chart}
-\end{figure}
+  \begin{tabular}{lrrrr}
+    \toprule
+    Perturbed tokens & 1\,\% & 3\,\% & 5\,\% & 10\,\% \\
+    \midrule
+    Highest scoring & 0.080 & 0.124 & 0.155 & 0.203 \\
+    Random          & 0.012 & 0.027 & 0.049 & 0.085 \\
+    Lowest scoring  & $-$0.023 & $-$0.027 & $-$0.027 & $-$0.004 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Removal: decrease in cosine similarity to the author centroid} %(DarkReddit, doc\_mean, 10 texts).}
+\end{table}
 
-As Figure~\ref{fig:chart} shows, ...
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Kept & $k=1$ & 2 & 5 & 10 & 20 & 50 \\
+    \midrule
+    Top tokens ($n=1$)  & 18 & 18 & 18 & 28 & 40 & 58 \\
+    Top bigrams ($n=2$) & 18 & 22 & 24 & 30 & 36 & 56 \\
+    Top trigrams ($n=3$)& 16 & 18 & 22 & 28 & 32 & 56 \\
+    \midrule
+    Full text & \multicolumn{6}{c}{88} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Keep: top-1 accuracy in DarkReddit}% (DarkReddit, doc\_mean, 50 texts).}
+\end{table}
+
+\paragraph{Attribution with Signatures}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{llrrrrrrr}
+    \toprule
+    Matcher & Signature & $k=1$ & 2 & 5 & 10 & 20 & 50 & all \\
+    \midrule
+    TF-SVM & CS            & 33.5 & 42.3 & 55.1 & 57.5 & 62.8 & 66.8 & 73.6 \\
+    & CS ($d=20$)   & 45.3 & 52.7 & 57.9 & 60.3 & 64.3 & 68.2 & 73.6 \\
+    & EV            & 40.9 & 40.9 & 50.8 & 59.4 & 62.4 & 67.4 & 73.6 \\
+    & RF            & 45.4 & 51.2 & 60.1 & 64.9 & 67.3 & 70.6 & 73.6 \\
+    & Random        & 18.9 & 20.5 & 25.0 & 30.9 & 41.7 & 55.9 & 73.6 \\
+    \midrule
+    $\Delta$-Sum & CS          & 49.6 & 58.3 & 57.6 & 60.8 & 60.2 & 61.2 & 59.8 \\
+    & CS ($d=20$) & 59.3 & 64.1 & 63.9 & 63.5 & 61.8 & 61.0 & 59.8 \\
+    & EV          & 53.4 & 62.3 & 62.2 & 64.0 & 60.0 & 60.8 & 59.8 \\
+    & RF          & 58.0 & 61.7 & 65.5 & 66.0 & 65.4 & 63.8 & 59.8 \\
+    & Random      & 21.0 & 25.0 & 32.7 & 38.4 & 45.6 & 53.1 & 59.8 \\
+    \midrule
+    Set Transformer & EV & 49.6 & 49.6 & 61.9 & 70.4 & 74.7 & 75.5 & 77.0 \\
+    & RF & 56.0 & 60.0 & 66.8 & 70.1 & 74.5 & 76.4 & 77.0 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Top-1 accuracy in \% on the DarkReddit test split (2276 comments). Full LUAR: 88.1\, \todo{MOVE} \%.}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lrr}
+    \toprule
+    Dataset & Full LUAR & Full LUAR, 32-token chunks \\
+    \midrule
+    DarkReddit  & 88.1 & -- \\
+    Reuters C50 & 51.2 & 56.2 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Top-1 accuracy in \% of the full LUAR model (upper bound).}
+\end{table}
+\paragraph{Design Choices}
+
+%\begin{figure}[ht]
+%  \centering
+%  \includegraphics[width=\textwidth]{graphics/results/graph1.pdf}
+%  \caption{What the chart shows.}
+%  \label{fig:chart}
+%\end{figure}
+
+%As Figure~\ref{fig:chart} shows, ...
