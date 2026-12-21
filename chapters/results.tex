@@ -1,14 +1,42 @@
 \section{Datasets}
+
+The experiments were performed on two different datasets
+
+\subsection{Reuters 50x50 Dataset}
+The Reuters 
+\cite{Liu}
+
 \subsection{DarkReddit+ Dataset}
-\begin{itemize}
-  \item DarkReddit: 10 authors, 6817 train / 2275 val / 2276 test comments
-  \item DarkReddit: median 98 tokens, 2--3\,\% longer than 512 tokens
-  \item Reuters C50: 50 authors, 2500 train / 2500 test texts (50 per author each)
-  \item Reuters: median 660 tokens, 82--83\,\% longer than 512 tokens
-  \item Signatures: 50 val comments per author % (500 in total)
-  \item Removal: 1 text per author; keep: 5 texts per author  %(50 in total)
-  \item TABLE
-\end{itemize}
+
+Another core corpus is the DarkReddit+ dataset~\cite{Manolache2022data} of the VeriDark benchmark~\cite{Manolache2022}. Within this benchmark, it is used for an \gls{ai} task, in which the author of a single Reddit comment\footnote{Reddit is a discussion platform consisting of topic-related forums called subreddits: \url{https://www.reddit.com}} has to be predicted among 10 authors. This task matches the definition of \gls{aa} given in the same paper~\cite{Manolache2022}.
+
+The dataset's comments were written between January 2014 and May 2015 on the subreddit \texttt{/r/darknetmarkets}, which is now defunct~\cite{Manolache2022}. They were retrieved from a large archive of all comments on Reddit until 2015~\cite{Baumgartner2020}.
+
+To build the dataset, the VeriDark authors keep only users of that archive, who have at least five comments in both \texttt{/r/darknetmarkets} and all other subreddits. Out of that group, only the 10 most active (within \texttt{/r/darknetmarkets}) are selected for DarkReddit+. Further, during preprocessing only English language comments with at least 200 characters are kept~\cite{Manolache2022}. 
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{lrrrrrrr}
+    \toprule
+    Author & Train & Val & Test & Total & Share & Avg.\ words & Words (min--max) \\
+    \midrule
+    user1  & 1176 & 392 & 392 & 1960 & 17.2\,\% & 131.4 & 26--1066 \\
+    user2  &  844 & 282 & 282 & 1408 & 12.4\,\% & 147.5 & 19--1617 \\
+    user3  &  800 & 267 & 267 & 1334 & 11.7\,\% &  69.7 &  5--360  \\
+    user4  &  726 & 242 & 242 & 1210 & 10.6\,\% & 157.8 & 22--1113 \\
+    user5  &  651 & 217 & 217 & 1085 &  9.5\,\% &  79.7 &  6--448  \\
+    user6  &  613 & 205 & 205 & 1023 &  9.0\,\% &  78.0 &  9--780  \\
+    user7  &  558 & 186 & 186 &  930 &  8.2\,\% &  96.6 & 20--419  \\
+    user8  &  501 & 167 & 167 &  835 &  7.3\,\% &  78.5 & 15--737  \\
+    user9  &  489 & 163 & 164 &  816 &  7.2\,\% &  75.3 &  3--1007 \\
+    user10 &  459 & 154 & 154 &  767 &  6.7\,\% &  96.5 &  3--1439 \\
+    \midrule
+    Total  & 6817 & 2275 & 2276 & 11368 & 100\,\% & 106.1 & 3--1617 \\
+    \bottomrule
+  \end{tabular}
+  \caption{DarkReddit+ per author and split. Words counted by whitespace splitting.}
+\end{table}
+
 \section{Experimental Results}
 \paragraph{Token Dependence}
 \begin{table}[h]
@@ -64,7 +92,7 @@
     & RF & 56.0 & 60.0 & 66.8 & 70.1 & 74.5 & 76.4 & 77.0 \\
     \bottomrule
   \end{tabular}
-  \caption{Top-1 accuracy in \% on the DarkReddit test split (2276 comments). Full LUAR: 88.1\, \todo{MOVE} \%.}
+  \caption{Top-1 accuracy in \% on the DarkReddit test split (2276 comments). Full LUAR: 88.1\, MOVE \%.}
 \end{table}
 
 \begin{table}[h]
